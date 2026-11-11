@@ -160,10 +160,6 @@ export default function SchedulePage() {
           </div>
         </div>
 
-        {/* Privacy notice */}
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-6 text-sm text-blue-700">
-          🔒 For privacy, only availability status is shown. Customer details are not displayed.
-        </div>
 
         {/* Court schedules — 1 court only */}
         <div className="space-y-6">
