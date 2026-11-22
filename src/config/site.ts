@@ -142,7 +142,7 @@ export const PRICING_CONFIG = {
       id: 'weekend-regular',
       name: 'Weekend Regular',
       timeRange: '08:00 – 22:00',
-      pricePerHour: 60000,
+      pricePerHour: 89000,
       badge: 'Weekend',
       description: 'Sabtu & Minggu penuh energi untuk bermain bersama teman & komunitas.',
     },
@@ -264,10 +264,10 @@ export function calculateBookingPrice(
     if (isWeekend) {
       breakdown.push({
         slot: timeLabel,
-        rate: 60000,
+        rate: 89000,
         label: 'Weekend Regular',
       });
-      total += 60000;
+      total += 89000;
     } else {
       // Weekday
       if (curHour >= 11 && curHour < 14) {
