@@ -212,27 +212,27 @@ export const PRICING_CONFIG = {
   ] as MembershipPackage[],
 };
 
-// Desember 2027 Promo Configuration (Berjalan selama bulan Desember 2027)
+// Desember 2026 Promo Configuration (Berjalan selama bulan Desember 2026)
 export const PRICING_CONFIG_DECEMBER = {
   weekday: [
     {
       id: 'weekday-regular-promo',
-      name: 'Weekday Regular (Promo Desember 2027)',
+      name: 'Weekday Regular (Promo Desember 2026)',
       timeRange: '08:00 – 22:00',
       pricePerHour: 60000,
       badge: 'Special Promo',
-      description: 'Tarif spesial promo Desember 2027 berlaku sepanjang hari Senin s/d Jumat.',
+      description: 'Tarif spesial promo Desember 2026 berlaku sepanjang hari Senin s/d Jumat.',
     },
   ] as HourlyPriceRule[],
 
   weekend: [
     {
       id: 'weekend-regular-promo',
-      name: 'Weekend Regular (Promo Desember 2027)',
+      name: 'Weekend Regular (Promo Desember 2026)',
       timeRange: '08:00 – 22:00',
       pricePerHour: 50000,
       badge: 'Special Promo',
-      description: 'Tarif spesial promo Desember 2027 bermain padel seharian penuh di hari Sabtu & Minggu.',
+      description: 'Tarif spesial promo Desember 2026 bermain padel seharian penuh di hari Sabtu & Minggu.',
     },
   ] as HourlyPriceRule[],
 
@@ -240,22 +240,22 @@ export const PRICING_CONFIG_DECEMBER = {
 };
 
 /**
- * Check if the given date falls into December 2027 promo period (2027-12-01 s/d 2027-12-31)
+ * Check if the given date falls into December 2026 promo period (2026-12-01 s/d 2026-12-31)
  */
 export function isDecemberPromo(dateStr?: string): boolean {
   if (!dateStr) {
     const now = new Date();
-    return now.getFullYear() === 2027 && now.getMonth() === 11;
+    return now.getFullYear() === 2026 && now.getMonth() === 11;
   }
   try {
     const parts = dateStr.split('-');
     if (parts.length >= 2) {
       const year = parseInt(parts[0], 10);
       const month = parseInt(parts[1], 10);
-      return year === 2027 && month === 12;
+      return year === 2026 && month === 12;
     }
     const d = new Date(dateStr + 'T00:00:00');
-    return d.getFullYear() === 2027 && d.getMonth() === 11;
+    return d.getFullYear() === 2026 && d.getMonth() === 11;
   } catch {
     return false;
   }
