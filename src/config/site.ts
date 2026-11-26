@@ -212,6 +212,61 @@ export const PRICING_CONFIG = {
   ] as MembershipPackage[],
 };
 
+// Desember Promo Configuration (Berjalan selama bulan Desember)
+export const PRICING_CONFIG_DECEMBER = {
+  weekday: [
+    {
+      id: 'weekday-regular-promo',
+      name: 'Weekday Regular (Desember Promo)',
+      timeRange: '08:00 – 22:00',
+      pricePerHour: 60000,
+      badge: 'Special Promo',
+      description: 'Tarif spesial promo Desember berlaku sepanjang hari Senin s/d Jumat.',
+    },
+  ] as HourlyPriceRule[],
+
+  weekend: [
+    {
+      id: 'weekend-regular-promo',
+      name: 'Weekend Regular (Desember Promo)',
+      timeRange: '08:00 – 22:00',
+      pricePerHour: 50000,
+      badge: 'Special Promo',
+      description: 'Tarif spesial promo Desember bermain padel seharian penuh di hari Sabtu & Minggu.',
+    },
+  ] as HourlyPriceRule[],
+
+  membership: PRICING_CONFIG.membership,
+};
+
+/**
+ * Check if the given date falls into December promo period
+ */
+export function isDecemberPromo(dateStr?: string): boolean {
+  if (!dateStr) {
+    const todayMonth = new Date().getMonth(); // 11 is December
+    return todayMonth === 11;
+  }
+  try {
+    const parts = dateStr.split('-');
+    if (parts.length >= 2) {
+      const month = parseInt(parts[1], 10);
+      return month === 12;
+    }
+    const d = new Date(dateStr + 'T00:00:00');
+    return d.getMonth() === 11;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Get active pricing configuration based on date or current month
+ */
+export function getPricingConfig(dateStr?: string) {
+  return isDecemberPromo(dateStr) ? PRICING_CONFIG_DECEMBER : PRICING_CONFIG;
+}
+
 export interface HourlyBreakdown {
   slot: string;
   rate: number;
@@ -246,6 +301,7 @@ export function calculateBookingPrice(
     isWeekend = false;
   }
 
+  const promoActive = isDecemberPromo(dateStr);
   const [startHour, startMin] = startTime.split(':').map(Number);
   const totalMinutes = (startHour || 0) * 60 + (startMin || 0);
   const breakdown: HourlyBreakdown[] = [];
@@ -261,36 +317,54 @@ export function calculateBookingPrice(
 
     const timeLabel = `${String(curHour).padStart(2, '0')}:${String(curMinPart).padStart(2, '0')} - ${String(nextHour).padStart(2, '0')}:${String(nextMinPart).padStart(2, '0')}`;
 
-    if (isWeekend) {
-      breakdown.push({
-        slot: timeLabel,
-        rate: 60000,
-        label: 'Weekend Regular',
-      });
-      total += 60000;
-    } else {
-      // Weekday
-      if (curHour >= 11 && curHour < 14) {
+    if (promoActive) {
+      if (isWeekend) {
         breakdown.push({
           slot: timeLabel,
-          rate: 60000,
-          label: 'Happy Hour',
+          rate: 50000,
+          label: 'Weekend Regular (Desember Promo)',
         });
-        total += 60000;
-      } else if (curHour >= 18 && curHour < 22) {
-        breakdown.push({
-          slot: timeLabel,
-          rate: 85000,
-          label: 'Peak Hour',
-        });
-        total += 85000;
+        total += 50000;
       } else {
         breakdown.push({
           slot: timeLabel,
-          rate: 75000,
-          label: 'Regular Hour',
+          rate: 60000,
+          label: 'Weekday Regular (Desember Promo)',
         });
-        total += 75000;
+        total += 60000;
+      }
+    } else {
+      if (isWeekend) {
+        breakdown.push({
+          slot: timeLabel,
+          rate: 60000,
+          label: 'Weekend Regular',
+        });
+        total += 60000;
+      } else {
+        // Weekday
+        if (curHour >= 11 && curHour < 14) {
+          breakdown.push({
+            slot: timeLabel,
+            rate: 60000,
+            label: 'Happy Hour',
+          });
+          total += 60000;
+        } else if (curHour >= 18 && curHour < 22) {
+          breakdown.push({
+            slot: timeLabel,
+            rate: 85000,
+            label: 'Peak Hour',
+          });
+          total += 85000;
+        } else {
+          breakdown.push({
+            slot: timeLabel,
+            rate: 75000,
+            label: 'Regular Hour',
+          });
+          total += 75000;
+        }
       }
     }
   }

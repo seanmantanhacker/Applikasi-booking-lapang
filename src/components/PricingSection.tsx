@@ -5,13 +5,14 @@
 
 import { useState } from 'react';
 import { Clock, Calendar, Check, Sparkles, MessageCircle, ArrowRight, ShieldCheck } from 'lucide-react';
-import { PRICING_CONFIG, SITE_CONFIG } from '../config/site';
+import { getPricingConfig, SITE_CONFIG } from '../config/site';
 import { formatRupiah } from '../utils';
 
 type PricingTab = 'hourly' | 'membership';
 
 export default function PricingSection() {
   const [activeTab, setActiveTab] = useState<PricingTab>('hourly');
+  const pricingConfig = getPricingConfig();
 
   const handleBookClick = () => {
     const el = document.getElementById('booking-section');
@@ -96,7 +97,7 @@ Mohon info ketersediaan slot dan cara pendaftarannya. Terima kasih!`;
                   </div>
 
                   <div className="divide-y divide-cream-200 my-6">
-                    {PRICING_CONFIG.weekday.map((item) => (
+                    {pricingConfig.weekday.map((item) => (
                       <div key={item.id} className="py-4 first:pt-0 last:pb-0 flex items-start justify-between gap-4">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
@@ -158,7 +159,7 @@ Mohon info ketersediaan slot dan cara pendaftarannya. Terima kasih!`;
                   </div>
 
                   <div className="my-6 space-y-6">
-                    {PRICING_CONFIG.weekend.map((item) => (
+                    {pricingConfig.weekend.map((item) => (
                       <div key={item.id} className="p-5 rounded-2xl bg-navy-600/70 border border-navy-400/30">
                         <div className="flex items-start justify-between gap-4 mb-2">
                           <div>
@@ -211,7 +212,7 @@ Mohon info ketersediaan slot dan cara pendaftarannya. Terima kasih!`;
         {activeTab === 'membership' && (
           <div className="animate-fade-in space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
-              {PRICING_CONFIG.membership.map((pkg) => {
+              {pricingConfig.membership.map((pkg) => {
                 const isPopular = pkg.popular;
                 return (
                   <div
