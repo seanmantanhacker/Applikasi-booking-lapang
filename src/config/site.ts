@@ -212,60 +212,112 @@ export const PRICING_CONFIG = {
   ] as MembershipPackage[],
 };
 
-// Desember 2026 Promo Configuration (Berjalan selama bulan Desember 2026)
+// Desember 2026 Promo Configuration (Diperpanjang hingga Januari 2027)
 export const PRICING_CONFIG_DECEMBER = {
   weekday: [
     {
       id: 'weekday-regular-promo',
-      name: 'Weekday Regular (Promo Desember 2026)',
+      name: 'Weekday Regular (Promo Desember 2026 – Januari 2027)',
       timeRange: '08:00 – 22:00',
       pricePerHour: 60000,
       badge: 'Special Promo',
-      description: 'Tarif spesial promo Desember 2026 berlaku sepanjang hari Senin s/d Jumat.',
+      description: 'Tarif spesial promo Desember 2026 diperpanjang hingga Januari 2027, berlaku sepanjang hari Senin s/d Jumat.',
     },
   ] as HourlyPriceRule[],
 
   weekend: [
     {
       id: 'weekend-regular-promo',
-      name: 'Weekend Regular (Promo Desember 2026)',
+      name: 'Weekend Regular (Promo Desember 2026 – Januari 2027)',
       timeRange: '08:00 – 22:00',
       pricePerHour: 50000,
       badge: 'Special Promo',
-      description: 'Tarif spesial promo Desember 2026 bermain padel seharian penuh di hari Sabtu & Minggu.',
+      description: 'Tarif spesial promo Desember 2026 diperpanjang hingga Januari 2027, bermain padel seharian penuh di hari Sabtu & Minggu.',
     },
   ] as HourlyPriceRule[],
 
   membership: PRICING_CONFIG.membership,
 };
 
-/**
- * Check if the given date falls into December 2026 promo period (2026-12-01 s/d 2026-12-31)
- */
-export function isDecemberPromo(dateStr?: string): boolean {
+// Januari 2027 Promo Configuration (Perpanjangan Promo Desember 2026, berjalan selama bulan Januari 2027)
+export const PRICING_CONFIG_JANUARY = {
+  weekday: [
+    {
+      id: 'weekday-regular-promo-january',
+      name: 'Weekday Regular (Promo Januari 2027)',
+      timeRange: '08:00 – 22:00',
+      pricePerHour: 60000,
+      badge: 'Special Promo',
+      description: 'Tarif spesial promo Januari 2027 berlaku sepanjang hari Senin s/d Jumat.',
+    },
+  ] as HourlyPriceRule[],
+
+  weekend: [
+    {
+      id: 'weekend-regular-promo-january',
+      name: 'Weekend Regular (Promo Januari 2027)',
+      timeRange: '08:00 – 22:00',
+      pricePerHour: 50000,
+      badge: 'Special Promo',
+      description: 'Tarif spesial promo Januari 2027 bermain padel seharian penuh di hari Sabtu & Minggu.',
+    },
+  ] as HourlyPriceRule[],
+
+  membership: PRICING_CONFIG.membership,
+};
+
+function getYearAndMonth(dateStr?: string): { year: number; month: number } | null {
   if (!dateStr) {
     const now = new Date();
-    return now.getFullYear() === 2026 && now.getMonth() === 11;
+    return { year: now.getFullYear(), month: now.getMonth() + 1 };
   }
   try {
     const parts = dateStr.split('-');
     if (parts.length >= 2) {
       const year = parseInt(parts[0], 10);
       const month = parseInt(parts[1], 10);
-      return year === 2026 && month === 12;
+      if (!Number.isNaN(year) && !Number.isNaN(month)) {
+        return { year, month };
+      }
     }
     const d = new Date(dateStr + 'T00:00:00');
-    return d.getFullYear() === 2026 && d.getMonth() === 11;
+    if (Number.isNaN(d.getTime())) return null;
+    return { year: d.getFullYear(), month: d.getMonth() + 1 };
   } catch {
-    return false;
+    return null;
   }
+}
+
+/**
+ * Check if the given date falls into December 2026 promo period (2026-12-01 s/d 2026-12-31)
+ */
+export function isDecemberPromo(dateStr?: string): boolean {
+  const ym = getYearAndMonth(dateStr);
+  return ym !== null && ym.year === 2026 && ym.month === 12;
+}
+
+/**
+ * Check if the given date falls into January 2027 promo period (2027-01-01 s/d 2027-01-31)
+ */
+export function isJanuaryPromo(dateStr?: string): boolean {
+  const ym = getYearAndMonth(dateStr);
+  return ym !== null && ym.year === 2027 && ym.month === 1;
+}
+
+/**
+ * Check if the given date falls into the extended promo period (December 2026 – January 2027)
+ */
+export function isPromoActive(dateStr?: string): boolean {
+  return isDecemberPromo(dateStr) || isJanuaryPromo(dateStr);
 }
 
 /**
  * Get active pricing configuration based on date or current month
  */
 export function getPricingConfig(dateStr?: string) {
-  return isDecemberPromo(dateStr) ? PRICING_CONFIG_DECEMBER : PRICING_CONFIG;
+  if (isJanuaryPromo(dateStr)) return PRICING_CONFIG_JANUARY;
+  if (isDecemberPromo(dateStr)) return PRICING_CONFIG_DECEMBER;
+  return PRICING_CONFIG;
 }
 
 export interface HourlyBreakdown {
@@ -302,7 +354,10 @@ export function calculateBookingPrice(
     isWeekend = false;
   }
 
-  const promoActive = isDecemberPromo(dateStr);
+  const janPromo = isJanuaryPromo(dateStr);
+  const decPromo = isDecemberPromo(dateStr);
+  const promoActive = decPromo || janPromo;
+  const promoLabelSuffix = janPromo ? 'Promo Januari' : 'Promo Desember';
   const [startHour, startMin] = startTime.split(':').map(Number);
   const totalMinutes = (startHour || 0) * 60 + (startMin || 0);
   const breakdown: HourlyBreakdown[] = [];
@@ -323,14 +378,14 @@ export function calculateBookingPrice(
         breakdown.push({
           slot: timeLabel,
           rate: 50000,
-          label: 'Weekend Regular (Desember Promo)',
+          label: `Weekend Regular (${promoLabelSuffix})`,
         });
         total += 50000;
       } else {
         breakdown.push({
           slot: timeLabel,
           rate: 60000,
-          label: 'Weekday Regular (Desember Promo)',
+          label: `Weekday Regular (${promoLabelSuffix})`,
         });
         total += 60000;
       }
